@@ -238,7 +238,7 @@ button:hover {
     margin: 20px 0;
 }
 
-/* ===== ГЛАВНОЕ — СТИЛИ ДЛЯ ТАБЛИЦ (ЧЁТКИЕ ЛИНИИ) ===== */
+/* ===== СТИЛИ ДЛЯ ТАБЛИЦ ===== */
 .article .content table {
     width: 100%;
     border-collapse: collapse;
@@ -267,17 +267,14 @@ button:hover {
     background-color: #ffffff;
 }
 
-/* Чередование строк */
 .article .content tr:nth-child(even) td {
     background-color: #f8fafc;
 }
 
-/* Подсветка строки при наведении */
 .article .content tr:hover td {
     background-color: #f1f5f9;
 }
 
-/* Для мобильных устройств */
 @media (max-width: 768px) {
     .article .content {
         overflow-x: auto;
@@ -375,4 +372,40 @@ button:hover {
     padding: 8px 16px;
     border-radius: 40px;
     display: inline-block;
+}
+
+/* ===== СТИЛИ ДЛЯ FEATURED (РЕКОМЕНДУЕМЫЕ СТАТЬИ) ===== */
+.featured-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.featured-btn {
+    width: auto;
+    margin: 0;
+    padding: 10px 20px;
+    background: #f1f5f9;
+    border: 1.5px solid #e2e8f0;
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.featured-btn.active {
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    color: white;
+    border-color: #f59e0b;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.featured-btn[data-featured="true"].active {
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+}
+
+.featured-btn[data-featured="false"].active {
+    background: linear-gradient(135deg, #64748b, #94a3b8);
+}
+
+.featured-btn:hover {
+    transform: translateY(-1px);
 }
