@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Визуальный редактор статей | Угол Дома</title>
+    <title>Визуальный редактор статей | Sobolev</title>
     
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
@@ -20,10 +20,10 @@
 
     <label>Рубрика (категория)</label>
     <div class="category-buttons">
-        <button type="button" class="cat-btn" data-cat="articles">📄 Статьи</button>
-        <button type="button" class="cat-btn" data-cat="dev">💻 Разработка</button>
-        <button type="button" class="cat-btn" data-cat="guides">📚 Гайды</button>
-        <button type="button" class="cat-btn" data-cat="news">📰 Новости</button>
+        <button type="button" class="cat-btn" data-cat="Статьи">📄 Статьи</button>
+        <button type="button" class="cat-btn" data-cat="Разработка">💻 Разработка</button>
+        <button type="button" class="cat-btn" data-cat="Гайды">📚 Гайды</button>
+        <button type="button" class="cat-btn" data-cat="Новости">📰 Новости</button>
     </div>
     
     <div class="manual-category">
@@ -43,7 +43,12 @@
     <label>Имя картинки (например, image.jpg)</label>
     <input type="text" id="image" placeholder="image.jpg">
 
-    <!-- НОВЫЙ БЛОК ДЛЯ featured -->
+    <!-- НОВЫЙ БЛОК ДЛЯ ТЕГОВ -->
+    <label>🏷️ Теги (через запятую)</label>
+    <input type="text" id="tags" placeholder="например: python, telegram, bots, разработка">
+    <div class="tags-hint">💡 Подсказка: теги будут автоматически преобразованы в формат YAML списка</div>
+
+    <!-- БЛОК ДЛЯ featured -->
     <label>⭐ Рекомендованная статья (featured)</label>
     <div class="featured-buttons">
         <button type="button" class="featured-btn" data-featured="true">✅ Да, рекомендовать</button>
