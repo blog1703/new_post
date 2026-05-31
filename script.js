@@ -2,7 +2,7 @@
 const easyMDE = new EasyMDE({
     element: document.getElementById('content'),
     spellChecker: false,
-    placeholder: '## 1. Планирование\n\nСначала продумай всё...\n\n> 💡 Совет: Не забудь заложить бюджет\n\n## 2. Материалы\n\n- Древесина\n- Ткань\n- Поролон\n\n## 3. Инструкция\n\n1. Разобрать диван\n2. Заменить поролон\n3. Обшить новой тканью\n\n## 4. Пример таблицы\n\n| Товар | Цена |\n|-------|------|\n| Молоко | 80 ₽ |\n| Хлеб | 55 ₽ |',
+    placeholder: '## 1. Введение\n\nВведите текст вашей статьи...\n\n> 💡 Совет: Используйте заголовки для структуры\n\n## 2. Основная часть\n\n- Первый пункт\n- Второй пункт\n- Третий пункт\n\n## 3. Пример таблицы\n\n| Параметр | Значение |\n|----------|----------|\n| Пример 1 | Текст    |\n| Пример 2 | Текст    |',
     toolbar: [
         'bold', 'italic', 'heading', '|',
         'unordered-list', 'ordered-list', '|',
@@ -17,6 +17,55 @@ const easyMDE = new EasyMDE({
         strikethrough: true,
     }
 });
+
+// Логика работы с категориями
+const catButtons = document.querySelectorAll('.cat-btn');
+const customInput = document.getElementById('customCategoryInput');
+const setCustomBtn = document.getElementById('setCustomCategoryBtn');
+const categoryHidden = document.getElementById('categoryValue');
+const currentDisplaySpan = document.querySelector('#currentCategoryDisplay strong');
+
+function setActiveCategory(categoryName) {
+    categoryHidden.value = categoryName;
+    currentDisplaySpan.textContent = categoryName;
+    
+    catButtons.forEach(btn => btn.classList.remove('active'));
+    
+    let found = false;
+    catButtons.forEach(btn => {
+        if (btn.getAttribute('data-cat') === categoryName) {
+            btn.classList.add('active');
+            found = true;
+        }
+    });
+    
+    customInput.value = '';
+}
+
+catButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        setActiveCategory(btn.getAttribute('data-cat'));
+    });
+});
+
+setCustomBtn.addEventListener('click', () => {
+    let customCat = customInput.value.trim();
+    if (customCat === "") {
+        alert("Введите название своей категории!");
+        return;
+    }
+    setActiveCategory(customCat);
+});
+
+customInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        setCustomBtn.click();
+    }
+});
+
+// Устанавливаем категорию по умолчанию
+document.querySelector('.cat-btn[data-cat="Статьи"]').click();
 
 // Транслитерация
 function transliterate(word) {
@@ -41,7 +90,7 @@ function transliterate(word) {
 // Генерация ключевых слов
 function generateKeywords(title, category) {
     const words = title.split(' ');
-    const keywords = [...words, category, 'ремонт', 'своими руками', 'дом', 'уют'];
+    const keywords = [...words, category, 'статья', 'руководство', 'обучение', 'туториал'];
     const unique = [];
     for (let i = 0; i < keywords.length; i++) {
         if (unique.indexOf(keywords[i]) === -1 && keywords[i].length > 2) {
@@ -49,12 +98,6 @@ function generateKeywords(title, category) {
         }
     }
     return unique.slice(0, 8).join(', ');
-}
-
-// Экранирование HTML
-function escapeHtml(str) {
-    if (!str) return '';
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 // Экранирование для JSON
@@ -66,7 +109,7 @@ function escapeJson(str) {
 // Кнопка скачивания
 document.getElementById('downloadBtn').addEventListener('click', function() {
     const title = document.getElementById('title').value.trim();
-    const category = document.getElementById('category').value;
+    const category = document.getElementById('categoryValue').value;
     const description = document.getElementById('description').value.trim();
     const image = document.getElementById('image').value.trim();
     const content = easyMDE.value();
@@ -79,30 +122,22 @@ document.getElementById('downloadBtn').addEventListener('click', function() {
     const mskTime = new Date(now.getTime() + (3 * 60 * 60 * 1000));
     const dateTime = mskTime.toISOString().replace(/\.\d{3}Z$/, '+03:00');
     
-    const year = mskTime.getFullYear();
-    const month = String(mskTime.getMonth() + 1).padStart(2, '0');
-    const day = String(mskTime.getDate()).padStart(2, '0');
-    const hours = String(mskTime.getHours()).padStart(2, '0');
-    const minutes = String(mskTime.getMinutes()).padStart(2, '0');
-    const displayDateTime = day + '.' + month + '.' + year + ' ' + hours + ':' + minutes;
-    
     const slug = transliterate(title);
     const keywords = generateKeywords(title, category);
     const siteUrl = 'https://уголдома.рф';
-    const articleUrl = siteUrl + '/posts/' + slug + '/';
-    const imageUrl = image ? siteUrl + '/images/' + image : '';
     const readingTime = Math.max(1, Math.ceil(content.split(/\s+/).length / 200));
     
-    // ========== СБОРКА ФАЙЛА (ИСПРАВЛЕНО) ==========
+    // Сборка файла
     let fileContent = '';
     
-    // Frontmatter
     fileContent += '---\n';
     fileContent += 'title: "' + escapeJson(title) + '"\n';
     fileContent += 'date: "' + dateTime + '"\n';
-    fileContent += 'category: "' + category + '"\n';
+    fileContent += 'category: "' + escapeJson(category) + '"\n';
     fileContent += 'description: "' + escapeJson(description) + '"\n';
-    fileContent += 'image: "/images/' + image + '"\n';
+    if (image) {
+        fileContent += 'image: "/images/' + escapeJson(image) + '"\n';
+    }
     fileContent += 'layout: layout.njk\n';
     fileContent += 'keywords: "' + keywords + '"\n';
     fileContent += 'author: "Угол Дома"\n';
@@ -110,7 +145,6 @@ document.getElementById('downloadBtn').addEventListener('click', function() {
     fileContent += 'readingTime: "' + readingTime + '"\n';
     fileContent += '---\n\n';
     
-    // ===== ВАЖНО: ТОЛЬКО ЧИСТЫЙ MARKDOWN КОНТЕНТ, БЕЗ HTML-ОБЁРТКИ! =====
     fileContent += content + '\n';
     
     // Скачивание
@@ -121,5 +155,5 @@ document.getElementById('downloadBtn').addEventListener('click', function() {
     link.click();
     URL.revokeObjectURL(link.href);
     
-    alert('✅ Статья "' + title + '" сохранена!\n📁 Файл: ' + slug + '.md');
+    alert('✅ Статья "' + title + '" сохранена!\n📁 Файл: ' + slug + '.md\n📂 Категория: ' + category);
 });
