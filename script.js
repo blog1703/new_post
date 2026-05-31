@@ -67,6 +67,31 @@ customInput.addEventListener('keypress', (e) => {
 // Устанавливаем категорию по умолчанию
 document.querySelector('.cat-btn[data-cat="Статьи"]').click();
 
+// ===== НОВАЯ ЛОГИКА ДЛЯ FEATURED =====
+const featuredBtns = document.querySelectorAll('.featured-btn');
+const featuredHidden = document.getElementById('featuredValue');
+
+function setActiveFeatured(value) {
+    featuredHidden.value = value;
+    featuredBtns.forEach(btn => {
+        if (btn.getAttribute('data-featured') === value) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+}
+
+featuredBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        const value = btn.getAttribute('data-featured');
+        setActiveFeatured(value);
+    });
+});
+
+// Устанавливаем featured по умолчанию (false - обычная статья)
+setActiveFeatured('false');
+
 // Транслитерация
 function transliterate(word) {
     if (!word) return 'statya';
@@ -112,6 +137,7 @@ document.getElementById('downloadBtn').addEventListener('click', function() {
     const category = document.getElementById('categoryValue').value;
     const description = document.getElementById('description').value.trim();
     const image = document.getElementById('image').value.trim();
+    const featured = document.getElementById('featuredValue').value; // true или false
     const content = easyMDE.value();
     
     if (!title) { alert('❌ Введите заголовок!'); return; }
@@ -138,6 +164,7 @@ document.getElementById('downloadBtn').addEventListener('click', function() {
     if (image) {
         fileContent += 'image: "/images/' + escapeJson(image) + '"\n';
     }
+    fileContent += 'featured: ' + featured + '\n';  // НОВОЕ ПОЛЕ
     fileContent += 'layout: layout.njk\n';
     fileContent += 'keywords: "' + keywords + '"\n';
     fileContent += 'author: "Угол Дома"\n';
@@ -155,5 +182,6 @@ document.getElementById('downloadBtn').addEventListener('click', function() {
     link.click();
     URL.revokeObjectURL(link.href);
     
-    alert('✅ Статья "' + title + '" сохранена!\n📁 Файл: ' + slug + '.md\n📂 Категория: ' + category);
+    const featuredText = featured === 'true' ? '⭐ Рекомендуемая' : '📄 Обычная';
+    alert('✅ Статья "' + title + '" сохранена!\n📁 Файл: ' + slug + '.md\n📂 Категория: ' + category + '\n' + featuredText);
 });
