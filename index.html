@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Визуальный редактор статей | Угол Дома</title>
+    <title>Визуальный редактор статей | Sobolev</title>
     
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
@@ -16,21 +16,32 @@
     <h1>📝 Визуальный редактор статей</h1>
     
     <label>Заголовок статьи (H1)</label>
-    <input type="text" id="title" placeholder="Как отремонтировать диван">
+    <input type="text" id="title" placeholder="Введите заголовок статьи">
 
-    <label>Рубрика</label>
-    <select id="category">
-        <option value="Ремонт">🔧 Ремонт</option>
-        <option value="Идеи">💡 Идеи</option>
-        <option value="Декор">🎨 Декор</option>
-        <option value="Советы">📌 Советы</option>
-    </select>
+    <label>Рубрика (категория)</label>
+    <div class="category-buttons">
+        <button type="button" class="cat-btn" data-cat="Статьи">📄 Статьи</button>
+        <button type="button" class="cat-btn" data-cat="Разработка">💻 Разработка</button>
+        <button type="button" class="cat-btn" data-cat="Гайды">📚 Гайды</button>
+        <button type="button" class="cat-btn" data-cat="Новости">📰 Новости</button>
+    </div>
+    
+    <div class="manual-category">
+        <input type="text" id="customCategoryInput" placeholder="Или впишите свою категорию...">
+        <button id="setCustomCategoryBtn">➕ Добавить свою</button>
+    </div>
+    
+    <div class="current-cat" id="currentCategoryDisplay">
+        ✅ Выбрано: <strong>Статьи</strong>
+    </div>
+    
+    <input type="hidden" id="categoryValue" value="Статьи">
 
     <label>Краткое описание (meta description)</label>
-    <input type="text" id="description" placeholder="Пошаговая инструкция по ремонту дивана...">
+    <input type="text" id="description" placeholder="Краткое описание статьи для SEO">
 
-    <label>Имя картинки (например, divan.jpg)</label>
-    <input type="text" id="image" placeholder="divan.jpg">
+    <label>Имя картинки (например, image.jpg)</label>
+    <input type="text" id="image" placeholder="image.jpg">
 
     <label>Текст статьи — Markdown</label>
     <textarea id="content"></textarea>
