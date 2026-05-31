@@ -91,7 +91,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     btn.classList.remove('active');
                 }
             });
-            console.log('Featured set to:', value); // Для отладки
         }
         
         featuredBtns.forEach(btn => {
@@ -104,8 +103,16 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Устанавливаем featured по умолчанию (false)
         setActiveFeatured('false');
-    } else {
-        console.log('Featured buttons not found!');
+    }
+    
+    // ===== НОВАЯ ФУНКЦИЯ ДЛЯ ПАРСИНГА ТЕГОВ =====
+    function parseTags(tagsString) {
+        if (!tagsString || tagsString.trim() === '') return [];
+        
+        // Разбиваем по запятой, обрезаем пробелы, убираем пустые
+        let tags = tagsString.split(',').map(tag => tag.trim()).filter(tag => tag !== '');
+        
+        return tags;
     }
     
     // ===== КНОПКА СКАЧИВАНИЯ =====
@@ -117,10 +124,14 @@ document.addEventListener('DOMContentLoaded', function() {
             const description = document.getElementById('description').value.trim();
             const image = document.getElementById('image').value.trim();
             const featured = document.getElementById('featuredValue').value;
+            const tagsInput = document.getElementById('tags').value;
             const content = easyMDE.value();
             
             if (!title) { alert('❌ Введите заголовок!'); return; }
             if (!content) { alert('❌ Напишите текст!'); return; }
+            
+            // Парсим теги
+            const tags = parseTags(tagsInput);
             
             // Московское время
             const now = new Date();
@@ -128,7 +139,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const dateTime = mskTime.toISOString().replace(/\.\d{3}Z$/, '+03:00');
             
             const slug = transliterate(title);
-            const keywords = generateKeywords(title, category);
+            const keywords = generateKeywords(title, category, tags);
             const readingTime = Math.max(1, Math.ceil(content.split(/\s+/).length / 200));
             
             // Сборка файла
@@ -143,6 +154,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 fileContent += 'image: "/images/' + escapeJson(image) + '"\n';
             }
             fileContent += 'featured: ' + featured + '\n';
+            
+            // ===== ДОБАВЛЯЕМ ТЕГИ В ФОРМАТЕ YAML СПИСКА =====
+            if (tags.length > 0) {
+                fileContent += 'tags:\n';
+                tags.forEach(tag => {
+                    fileContent += '  - ' + escapeJson(tag) + '\n';
+                });
+            }
+            
             fileContent += 'layout: layout.njk\n';
             fileContent += 'keywords: "' + keywords + '"\n';
             fileContent += 'author: "Угол Дома"\n';
@@ -164,14 +184,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 URL.revokeObjectURL(link.href);
                 
                 const featuredText = featured === 'true' ? '⭐ Рекомендуемая' : '📄 Обычная';
-                alert('✅ Статья "' + title + '" сохранена!\n📁 Файл: ' + slug + '.md\n📂 Категория: ' + category + '\n' + featuredText);
+                const tagsText = tags.length > 0 ? '\n🏷️ Теги: ' + tags.join(', ') : '';
+                alert('✅ Статья "' + title + '" сохранена!\n📁 Файл: ' + slug + '.md\n📂 Категория: ' + category + '\n' + featuredText + tagsText);
             } catch (error) {
                 console.error('Ошибка при скачивании:', error);
                 alert('❌ Ошибка при сохранении файла: ' + error.message);
             }
         });
-    } else {
-        console.log('Download button not found!');
     }
 });
 
@@ -195,20 +214,26 @@ function transliterate(word) {
     return result || 'statya';
 }
 
-// Генерация ключевых слов
-function generateKeywords(title, category) {
+// Генерация ключевых слов (обновлена с учётом тегов)
+function generateKeywords(title, category, tags) {
     const words = title.split(' ');
-    const keywords = [...words, category, 'статья', 'руководство', 'обучение', 'туториал'];
+    let keywords = [...words, category, 'статья', 'руководство', 'обучение', 'туториал'];
+    
+    // Добавляем теги в ключевые слова
+    if (tags && tags.length > 0) {
+        keywords = [...keywords, ...tags];
+    }
+    
     const unique = [];
     for (let i = 0; i < keywords.length; i++) {
         if (unique.indexOf(keywords[i]) === -1 && keywords[i].length > 2) {
             unique.push(keywords[i]);
         }
     }
-    return unique.slice(0, 8).join(', ');
+    return unique.slice(0, 10).join(', ');
 }
 
-// Экранирование для JSON
+// Экранирование для JSON/YAML
 function escapeJson(str) {
     if (!str) return '';
     return str.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
