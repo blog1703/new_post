@@ -18,79 +18,162 @@ const easyMDE = new EasyMDE({
     }
 });
 
-// Логика работы с категориями
-const catButtons = document.querySelectorAll('.cat-btn');
-const customInput = document.getElementById('customCategoryInput');
-const setCustomBtn = document.getElementById('setCustomCategoryBtn');
-const categoryHidden = document.getElementById('categoryValue');
-const currentDisplaySpan = document.querySelector('#currentCategoryDisplay strong');
-
-function setActiveCategory(categoryName) {
-    categoryHidden.value = categoryName;
-    currentDisplaySpan.textContent = categoryName;
+// Ждём полной загрузки DOM
+document.addEventListener('DOMContentLoaded', function() {
     
-    catButtons.forEach(btn => btn.classList.remove('active'));
+    // ===== ЛОГИКА КАТЕГОРИЙ =====
+    const catButtons = document.querySelectorAll('.cat-btn');
+    const customInput = document.getElementById('customCategoryInput');
+    const setCustomBtn = document.getElementById('setCustomCategoryBtn');
+    const categoryHidden = document.getElementById('categoryValue');
+    const currentDisplaySpan = document.querySelector('#currentCategoryDisplay strong');
     
-    let found = false;
-    catButtons.forEach(btn => {
-        if (btn.getAttribute('data-cat') === categoryName) {
-            btn.classList.add('active');
-            found = true;
+    if (catButtons.length > 0) {
+        function setActiveCategory(categoryName) {
+            categoryHidden.value = categoryName;
+            currentDisplaySpan.textContent = categoryName;
+            
+            catButtons.forEach(btn => btn.classList.remove('active'));
+            
+            let found = false;
+            catButtons.forEach(btn => {
+                if (btn.getAttribute('data-cat') === categoryName) {
+                    btn.classList.add('active');
+                    found = true;
+                }
+            });
+            
+            customInput.value = '';
         }
-    });
-    
-    customInput.value = '';
-}
-
-catButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-        setActiveCategory(btn.getAttribute('data-cat'));
-    });
-});
-
-setCustomBtn.addEventListener('click', () => {
-    let customCat = customInput.value.trim();
-    if (customCat === "") {
-        alert("Введите название своей категории!");
-        return;
-    }
-    setActiveCategory(customCat);
-});
-
-customInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-        e.preventDefault();
-        setCustomBtn.click();
-    }
-});
-
-// Устанавливаем категорию по умолчанию
-document.querySelector('.cat-btn[data-cat="Статьи"]').click();
-
-// ===== НОВАЯ ЛОГИКА ДЛЯ FEATURED =====
-const featuredBtns = document.querySelectorAll('.featured-btn');
-const featuredHidden = document.getElementById('featuredValue');
-
-function setActiveFeatured(value) {
-    featuredHidden.value = value;
-    featuredBtns.forEach(btn => {
-        if (btn.getAttribute('data-featured') === value) {
-            btn.classList.add('active');
-        } else {
-            btn.classList.remove('active');
+        
+        catButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                setActiveCategory(btn.getAttribute('data-cat'));
+            });
+        });
+        
+        if (setCustomBtn) {
+            setCustomBtn.addEventListener('click', () => {
+                let customCat = customInput.value.trim();
+                if (customCat === "") {
+                    alert("Введите название своей категории!");
+                    return;
+                }
+                setActiveCategory(customCat);
+            });
         }
-    });
-}
-
-featuredBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        const value = btn.getAttribute('data-featured');
-        setActiveFeatured(value);
-    });
+        
+        if (customInput) {
+            customInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    setCustomBtn.click();
+                }
+            });
+        }
+        
+        // Устанавливаем категорию по умолчанию
+        const defaultBtn = document.querySelector('.cat-btn[data-cat="Статьи"]');
+        if (defaultBtn) defaultBtn.click();
+    }
+    
+    // ===== ЛОГИКА FEATURED =====
+    const featuredBtns = document.querySelectorAll('.featured-btn');
+    const featuredHidden = document.getElementById('featuredValue');
+    
+    if (featuredBtns.length > 0 && featuredHidden) {
+        function setActiveFeatured(value) {
+            featuredHidden.value = value;
+            featuredBtns.forEach(btn => {
+                if (btn.getAttribute('data-featured') === value) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            console.log('Featured set to:', value); // Для отладки
+        }
+        
+        featuredBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                const value = btn.getAttribute('data-featured');
+                setActiveFeatured(value);
+            });
+        });
+        
+        // Устанавливаем featured по умолчанию (false)
+        setActiveFeatured('false');
+    } else {
+        console.log('Featured buttons not found!');
+    }
+    
+    // ===== КНОПКА СКАЧИВАНИЯ =====
+    const downloadBtn = document.getElementById('downloadBtn');
+    if (downloadBtn) {
+        downloadBtn.addEventListener('click', function() {
+            const title = document.getElementById('title').value.trim();
+            const category = document.getElementById('categoryValue').value;
+            const description = document.getElementById('description').value.trim();
+            const image = document.getElementById('image').value.trim();
+            const featured = document.getElementById('featuredValue').value;
+            const content = easyMDE.value();
+            
+            if (!title) { alert('❌ Введите заголовок!'); return; }
+            if (!content) { alert('❌ Напишите текст!'); return; }
+            
+            // Московское время
+            const now = new Date();
+            const mskTime = new Date(now.getTime() + (3 * 60 * 60 * 1000));
+            const dateTime = mskTime.toISOString().replace(/\.\d{3}Z$/, '+03:00');
+            
+            const slug = transliterate(title);
+            const keywords = generateKeywords(title, category);
+            const readingTime = Math.max(1, Math.ceil(content.split(/\s+/).length / 200));
+            
+            // Сборка файла
+            let fileContent = '';
+            
+            fileContent += '---\n';
+            fileContent += 'title: "' + escapeJson(title) + '"\n';
+            fileContent += 'date: "' + dateTime + '"\n';
+            fileContent += 'category: "' + escapeJson(category) + '"\n';
+            fileContent += 'description: "' + escapeJson(description) + '"\n';
+            if (image) {
+                fileContent += 'image: "/images/' + escapeJson(image) + '"\n';
+            }
+            fileContent += 'featured: ' + featured + '\n';
+            fileContent += 'layout: layout.njk\n';
+            fileContent += 'keywords: "' + keywords + '"\n';
+            fileContent += 'author: "Угол Дома"\n';
+            fileContent += 'robots: "index, follow"\n';
+            fileContent += 'readingTime: "' + readingTime + '"\n';
+            fileContent += '---\n\n';
+            
+            fileContent += content + '\n';
+            
+            // Скачивание
+            try {
+                const blob = new Blob([fileContent], { type: 'text/markdown' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = slug + '.md';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(link.href);
+                
+                const featuredText = featured === 'true' ? '⭐ Рекомендуемая' : '📄 Обычная';
+                alert('✅ Статья "' + title + '" сохранена!\n📁 Файл: ' + slug + '.md\n📂 Категория: ' + category + '\n' + featuredText);
+            } catch (error) {
+                console.error('Ошибка при скачивании:', error);
+                alert('❌ Ошибка при сохранении файла: ' + error.message);
+            }
+        });
+    } else {
+        console.log('Download button not found!');
+    }
 });
-
-// Устанавливаем featured по умолчанию (false - обычная статья)
-setActiveFeatured('false');
 
 // Транслитерация
 function transliterate(word) {
@@ -130,58 +213,3 @@ function escapeJson(str) {
     if (!str) return '';
     return str.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
 }
-
-// Кнопка скачивания
-document.getElementById('downloadBtn').addEventListener('click', function() {
-    const title = document.getElementById('title').value.trim();
-    const category = document.getElementById('categoryValue').value;
-    const description = document.getElementById('description').value.trim();
-    const image = document.getElementById('image').value.trim();
-    const featured = document.getElementById('featuredValue').value; // true или false
-    const content = easyMDE.value();
-    
-    if (!title) { alert('❌ Введите заголовок!'); return; }
-    if (!content) { alert('❌ Напишите текст!'); return; }
-    
-    // Московское время
-    const now = new Date();
-    const mskTime = new Date(now.getTime() + (3 * 60 * 60 * 1000));
-    const dateTime = mskTime.toISOString().replace(/\.\d{3}Z$/, '+03:00');
-    
-    const slug = transliterate(title);
-    const keywords = generateKeywords(title, category);
-    const siteUrl = 'https://уголдома.рф';
-    const readingTime = Math.max(1, Math.ceil(content.split(/\s+/).length / 200));
-    
-    // Сборка файла
-    let fileContent = '';
-    
-    fileContent += '---\n';
-    fileContent += 'title: "' + escapeJson(title) + '"\n';
-    fileContent += 'date: "' + dateTime + '"\n';
-    fileContent += 'category: "' + escapeJson(category) + '"\n';
-    fileContent += 'description: "' + escapeJson(description) + '"\n';
-    if (image) {
-        fileContent += 'image: "/images/' + escapeJson(image) + '"\n';
-    }
-    fileContent += 'featured: ' + featured + '\n';  // НОВОЕ ПОЛЕ
-    fileContent += 'layout: layout.njk\n';
-    fileContent += 'keywords: "' + keywords + '"\n';
-    fileContent += 'author: "Угол Дома"\n';
-    fileContent += 'robots: "index, follow"\n';
-    fileContent += 'readingTime: "' + readingTime + '"\n';
-    fileContent += '---\n\n';
-    
-    fileContent += content + '\n';
-    
-    // Скачивание
-    const blob = new Blob([fileContent], { type: 'text/markdown' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = slug + '.md';
-    link.click();
-    URL.revokeObjectURL(link.href);
-    
-    const featuredText = featured === 'true' ? '⭐ Рекомендуемая' : '📄 Обычная';
-    alert('✅ Статья "' + title + '" сохранена!\n📁 Файл: ' + slug + '.md\n📂 Категория: ' + category + '\n' + featuredText);
-});
