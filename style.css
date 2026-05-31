@@ -84,7 +84,14 @@ button:hover {
     line-height: 1.6;
 }
 
-/* ===== ТУЛБАР РЕДАКТОРА (ГОРИЗОНТАЛЬНЫЙ) ===== */
+.tags-hint {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 5px;
+    margin-bottom: 10px;
+}
+
+/* ===== ТУЛБАР РЕДАКТОРА ===== */
 .editor-toolbar {
     display: flex !important;
     flex-wrap: wrap !important;
@@ -137,7 +144,6 @@ button:hover {
     border-color: #038798;
 }
 
-/* Предпросмотр в EasyMDE */
 .editor-preview {
     background: #ffffff;
     border-radius: 12px;
@@ -149,9 +155,7 @@ button:hover {
     line-height: 1.6;
 }
 
-/* ===== СТИЛИ ДЛЯ САЙТА (ТАБЛИЦЫ И ТЕКСТ) ===== */
-
-/* Основные стили для статей */
+/* ===== СТИЛИ ДЛЯ САЙТА ===== */
 .article {
     max-width: 900px;
     margin: 0 auto;
@@ -238,7 +242,6 @@ button:hover {
     margin: 20px 0;
 }
 
-/* ===== СТИЛИ ДЛЯ ТАБЛИЦ ===== */
 .article .content table {
     width: 100%;
     border-collapse: collapse;
@@ -374,7 +377,7 @@ button:hover {
     display: inline-block;
 }
 
-/* ===== СТИЛИ ДЛЯ FEATURED (РЕКОМЕНДУЕМЫЕ СТАТЬИ) ===== */
+/* ===== СТИЛИ ДЛЯ FEATURED ===== */
 .featured-buttons {
     display: flex;
     gap: 12px;
