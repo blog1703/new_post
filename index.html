@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Визуальный редактор статей | Sobolev</title>
-    
+    <title>Редактор статей | SobolevCode</title>
+
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
@@ -13,56 +13,57 @@
 <body>
 
 <div class="container">
-    <h1>📝 Визуальный редактор статей</h1>
-    
-    <label>Заголовок статьи (H1)</label>
-    <input type="text" id="title" placeholder="Введите заголовок статьи">
+    <h1>📝 Редактор статей | SobolevCode</h1>
 
-    <label>Рубрика (категория)</label>
+    <label for="title">Заголовок статьи (H1)</label>
+    <input type="text" id="title" placeholder="Например: Настройка DPI-обхода на LG webOS">
+
+    <label for="slug">Имя файла / URL (латиницей, подставляется само)</label>
+    <input type="text" id="slug" placeholder="webos-dpi-bypass">
+
+    <label>Рубрика (строго по схеме Astro)</label>
     <div class="category-buttons">
-        <button type="button" class="cat-btn" data-cat="Статьи">📄 Статьи</button>
-        <button type="button" class="cat-btn" data-cat="Разработка">💻 Разработка</button>
-        <button type="button" class="cat-btn" data-cat="Гайды">📚 Гайды</button>
-        <button type="button" class="cat-btn" data-cat="Новости">📰 Новости</button>
+        <button type="button" class="cat-btn" data-cat="Гайды и кейсы">📚 Гайды и кейсы</button>
+        <button type="button" class="cat-btn" data-cat="Проекты и код">💻 Проекты и код</button>
+        <button type="button" class="cat-btn" data-cat="Инструменты">🛠️ Инструменты</button>
+        <button type="button" class="cat-btn" data-cat="Мысли и заметки">✍️ Мысли и заметки</button>
     </div>
-    
-    <div class="manual-category">
-        <input type="text" id="customCategoryInput" placeholder="Или впишите свою категорию...">
-        <button id="setCustomCategoryBtn">➕ Добавить свою</button>
-    </div>
-    
+
     <div class="current-cat" id="currentCategoryDisplay">
-        ✅ Выбрано: <strong>Статьи</strong>
+        ✅ Выбрано: <strong>Гайды и кейсы</strong>
     </div>
-    
-    <input type="hidden" id="categoryValue" value="Статьи">
+    <input type="hidden" id="categoryValue" value="Гайды и кейсы">
 
-    <label>Краткое описание (meta description)</label>
-    <input type="text" id="description" placeholder="Краткое описание статьи для SEO">
+    <label for="description">Краткое описание (обязательно — идёт в карточку и Telegram)</label>
+    <input type="text" id="description" placeholder="1–2 предложения о чём статья">
 
-    <label>Имя картинки (например, image.jpg)</label>
-    <input type="text" id="image" placeholder="image.jpg">
+    <label for="pubDate">📅 Дата публикации (ГГГГ-ММ-ДД)</label>
+    <input type="text" id="pubDate" placeholder="2026-12-31">
 
-    <!-- НОВЫЙ БЛОК ДЛЯ ТЕГОВ -->
-    <label>🏷️ Теги (через запятую)</label>
-    <input type="text" id="tags" placeholder="например: python, telegram, bots, разработка">
-    <div class="tags-hint">💡 Подсказка: теги будут автоматически преобразованы в формат YAML списка</div>
+    <label for="image">🖼️ Обложка (необязательно, например: guide/cover.webp)</label>
+    <input type="text" id="image" placeholder="guide/cover.webp (добавит /images/ автоматически)">
 
-    <!-- БЛОК ДЛЯ featured -->
-    <label>⭐ Рекомендованная статья (featured)</label>
+    <label for="imageAlt">Подпись к обложке / alt (необязательно)</label>
+    <input type="text" id="imageAlt" placeholder="Скриншот настройки ProxyTune на LG TV">
+
+    <label for="tags">🏷️ Теги (через запятую)</label>
+    <input type="text" id="tags" placeholder="webos, proxytune, dpi, гайд">
+    <div class="tags-hint">💡 Будут сохранены как YAML-список для Astro</div>
+
+    <label>📌 Статус публикации (draft)</label>
     <div class="featured-buttons">
-        <button type="button" class="featured-btn" data-featured="true">✅ Да, рекомендовать</button>
-        <button type="button" class="featured-btn" data-featured="false">❌ Нет, обычная</button>
+        <button type="button" class="featured-btn" data-draft="false">✅ Опубликовать сразу</button>
+        <button type="button" class="featured-btn" data-draft="true">📝 Черновик (скрыт на сайте)</button>
     </div>
-    <input type="hidden" id="featuredValue" value="false">
+    <input type="hidden" id="draftValue" value="false">
 
-    <label>Текст статьи — Markdown</label>
+    <label for="content">Текст статьи — Markdown</label>
     <textarea id="content"></textarea>
 
     <button id="downloadBtn">📥 Скачать статью (.md)</button>
 
     <div class="note">
-        💡 <strong>Инструменты:</strong> Жирный (B) | Курсив (I) | Заголовки (#) | Списки (•/1.) | Цитата (") | Ссылка (🔗) | Картинка (🖼️) | Предпросмотр (👁️)
+        💡 <strong>Куда положить файл:</strong> скопируй скачанный <code>.md</code> в <code>F:\sobolevcode\src\content\blog\</code>, картинки — в <code>public\images\</code>.
     </div>
 </div>
 
